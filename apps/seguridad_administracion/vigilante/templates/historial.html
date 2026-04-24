@@ -1,0 +1,250 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Historial de Registros - Vigilante{% endblock %}
+
+{% block extra_css %}
+    <link rel="stylesheet" href="{% static 'css/historial.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="dashboard-container">
+    <form method="get" class="dashboard-form">
+            <div class="section-header">
+                <h1>Historial de Registros</h1>
+            </div>
+
+            
+
+            <!-- Mensajes de alerta -->
+            {% if success %}
+            <div class="alerta alerta-exito">
+                <i class="fas fa-check-circle"></i>
+                <span>{{ success }}</span>
+            </div>
+            {% endif %}
+
+            {% if error %}
+            <div class="alerta alerta-error">
+                <i class="fas fa-times-circle"></i>
+                <span>{{ error }}</span>
+            </div>
+            {% endif %}
+
+            <!-- FILTROS -->
+            <div class="filtros-container">
+                <div class="filtros-header">
+                    <h3><i class="fas fa-filter"></i> Filtros de Búsqueda</h3>
+                </div>
+
+                <div class="filtros-grid">
+                    <div class="filtros-group">
+                        <label for="nombre">Nombre o Apellido</label>
+                        <input type="text" 
+                               id="nombre" 
+                               name="nombre" 
+                               class="filtros-input"
+                               value="{{ filtroNombre|default:'' }}" 
+                               placeholder="Buscar por nombre...">
+                    </div>
+
+                    <div class="filtros-group">
+                        <label for="cedula">Cédula</label>
+                        <input type="text" 
+                               id="cedula" 
+                               name="cedula" 
+                               class="filtros-input"
+                               value="{{ filtroCedula|default:'' }}" 
+                               placeholder="Buscar por cédula...">
+                    </div>
+
+                    <div class="filtros-group">
+                        <label for="tipo">Tipo de Registro</label>
+                        <select id="tipo" name="tipo" class="filtros-input">
+                            <option value="">Todos</option>
+                            <option value="Visitante" {% if filtroTipo == 'Visitante' %}selected{% endif %}>Invitado</option>
+                            <option value="Manual" {% if filtroTipo == 'Manual' %}selected{% endif %}>Registro Manual</option>
+                        </select>
+                    </div>
+
+                    <div class="filtros-group">
+                        <label for="fechaDesde">Fecha Desde</label>
+                        <input type="date" 
+                               id="fechaDesde" 
+                               name="fechaDesde" 
+                               class="filtros-input"
+                               value="{{ filtroFechaDesde|default:'' }}">
+                    </div>
+
+                    <div class="filtros-group">
+                        <label for="fechaHasta">Fecha Hasta</label>
+                        <input type="date" 
+                               id="fechaHasta" 
+                               name="fechaHasta" 
+                               class="filtros-input"
+                               value="{{ filtroFechaHasta|default:'' }}">
+                    </div>
+
+                    <div class="filtros-buttons">
+                        <button type="submit" class="btn-filtro">
+                            <i class="fas fa-search"></i> Buscar
+                        </button>
+                        <a href="{% url 'vigilante:historial' %}" class="btn-limpiar">
+                            <i class="fas fa-undo-alt"></i> Limpiar
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TABLA UNIFICADA -->
+            {% if visitantes or registrosManual %}
+            <div class="tabla-container">
+                <table class="tabla-asistencias">
+                    <thead>
+                        <tr>
+                            <th>Nombre</th>
+                            <th>Apellido</th>
+                            <th>Documento</th>
+                            <th>Tipo</th>
+                            <th>Motivo</th>
+                            <th>Fecha</th>
+                            <th>Hora Entrada</th>
+                            <th>Hora Salida</th>
+                            <th>Registrado Por</th>
+                            <th>Estado</th>
+                        </thead>
+                    <tbody>
+                        <!-- Visitantes -->
+                        {% for v in visitantes %}
+                        <tr>
+                            <td><strong>{{ v.nombre }}</strong></td>
+                            <td>{{ v.apellido }}</td>
+                            <td>{{ v.cedula }}</td>
+                            <td>
+                                <span class="badge badge-visitante">
+                                    <i class="fas fa-user-tie"></i> Invitado
+                                </span>
+                            </td>
+                            <td>{{ v.motivo }}</td>
+                            <td>{{ v.id_asistencia_sede.fecha|date:"d/m/Y"|default:'-' }}</td>
+                            <td>{{ v.id_asistencia_sede.hora_entrada|date:"h:i A"|default:'-' }}</td>
+                            <td>
+                                {% if v.id_asistencia_sede and v.id_asistencia_sede.hora_salida %}
+                                    {{ v.id_asistencia_sede.hora_salida|date:"h:i A" }}
+                                {% else %}
+                                    ---
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if v.id_asistencia_sede.id_instructor %}
+                                    <small>Vigilante ID: {{ v.id_asistencia_sede.id_instructor }}</small>
+                                {% else %}
+                                    -
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if v.id_asistencia_sede and not v.id_asistencia_sede.hora_salida %}
+                                    <span class="badge badge-dentro">
+                                        <i class="fas fa-arrow-right"></i> Dentro
+                                    </span>
+                                {% else %}
+                                    <span class="badge badge-fuera">
+                                        <i class="fas fa-arrow-left"></i> Fuera
+                                    </span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+
+                        <!-- Registros Manuales -->
+                        {% for r in registrosManual %}
+                        <tr>
+                            <td><strong>{{ r.nombres|default:r.nombre }}</strong></td>
+                            <td>{{ r.apellido|default:'-' }}</td>
+                            <td>{{ r.cedula|default:r.documento }}</td>
+                            <td>
+                                <span class="badge badge-manual">
+                                    <i class="fas fa-users"></i> Registro Manual
+                                </span>
+                            </td>
+                            <td>{{ r.motivo|default:'-' }}</td>
+                            <td>{{ r.fecha|date:"d/m/Y"|default:'-' }}</td>
+                            <td>
+                                {% if r.tipo_movimiento == 'Ingreso' %}
+                                    {{ r.hora|default:'-' }}
+                                {% else %}
+                                    -
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if r.tipo_movimiento == 'Salida' %}
+                                    {{ r.hora|default:'-' }}
+                                {% else %}
+                                    -
+                                {% endif %}
+                            </td>
+                            <td>
+                                <strong>{{ r.id_usuario.nombre }} {{ r.id_usuario.apellido }}</strong>
+                            </td>
+                            <td>
+                                {% if r.tipo_movimiento == 'Ingreso' %}
+                                    <span class="badge badge-ingreso">
+                                        <i class="fas fa-sign-in-alt"></i> Ingreso
+                                    </span>
+                                {% else %}
+                                    <span class="badge badge-salida">
+                                        <i class="fas fa-sign-out-alt"></i> Salida
+                                    </span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% endif %}
+
+            <!-- NO HAY DATOS -->
+            {% if not visitantes and not registrosManual %}
+            <div class="no-data-message">
+                <i class="fas fa-inbox"></i>
+                <p><strong>No hay registros</strong> que coincidan con los filtros seleccionados.</p>
+                <a href="{% url 'vigilante:registrar_invitado' %}" class="btn-filtro" style="display: inline-block; margin-top: 15px;">
+                    <i class="fas fa-user-plus"></i> Registrar Invitado
+                </a>
+            </div>
+            {% endif %}
+
+            <!-- PAGINACIÓN -->
+            {% if totalPages > 1 %}
+            <div class="paginacion">
+                {% for i in pageNumbers %}
+                <a href="?page={{ i|add:1 }}&nombre={{ filtroNombre }}&cedula={{ filtroCedula }}&tipo={{ filtroTipo }}&fechaDesde={{ filtroFechaDesde }}&fechaHasta={{ filtroFechaHasta }}"
+                   class="page-link {% if i == currentPage %}active-page{% endif %}">
+                    {{ i|add:1 }}
+                </a>
+                {% endfor %}
+            </div>
+            {% endif %}
+    </form>
+</div>
+
+<script>
+    // Actualizar hora en tiempo real
+    function actualizarHora() {
+        const ahora = new Date();
+        const hora = ahora.getHours().toString().padStart(2, '0');
+        const minutos = ahora.getMinutes().toString().padStart(2, '0');
+        const segundos = ahora.getSeconds().toString().padStart(2, '0');
+        const horaActual = `${hora}:${minutos}:${segundos}`;
+        
+        const horaElement = document.getElementById('horaActual');
+        if (horaElement) {
+            horaElement.textContent = horaActual;
+        }
+    }
+    
+    setInterval(actualizarHora, 1000);
+    actualizarHora();
+</script>
+{% endblock %}

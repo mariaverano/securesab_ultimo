@@ -1,0 +1,119 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block extra_css %}
+    <link rel="stylesheet" href="{% static 'css/generar_reporte.css' %}">
+{% endblock %}
+
+{% block title %}Generar Reporte{% endblock %}
+
+{% block content %}
+<div class="content-card">
+    <h1>Generar Reporte de Asistencias</h1>
+
+    <!-- Filtros para el reporte -->
+    <div class="filtros-container">
+        <div class="filtro-group">
+            <label for="tipo_reporte">Tipo de Reporte:</label>
+            <select id="tipo_reporte" class="filtro-select">
+                <option value="general">General</option>
+                <option value="por_aprendiz">Por Aprendiz</option>
+                <option value="por_ficha">Por Ficha</option>
+                <option value="por_competencia">Por Competencia</option>
+                <option value="por_estado">Por Estado de Asistencia</option>
+            </select>
+        </div>
+
+        <div class="filtro-group">
+            <label for="ficha">Ficha:</label>
+            <select id="ficha" class="filtro-select">
+                <option value="">Todas las fichas</option>
+                {% for ficha in fichas %}
+                <option value="{{ ficha.id_ficha }}">{{ ficha.numero_ficha }}</option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="filtro-group">
+            <label for="aprendiz">Aprendiz:</label>
+            <select id="aprendiz" class="filtro-select" disabled>
+                <option value="">Seleccione una ficha primero</option>
+            </select>
+        </div>
+
+        <div class="filtro-group">
+            <label for="competencia">Competencia:</label>
+            <select id="competencia" class="filtro-select">
+                <option value="">Todas las competencias</option>
+                {% for comp in competencias %}
+                <option value="{{ comp.id_competencia }}">{{ comp.nombre_competencia }}</option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="filtro-group">
+            <label for="fecha_desde">Fecha desde:</label>
+            <input type="date" id="fecha_desde" class="filtro-input" value="{{ fecha_desde }}">
+        </div>
+
+        <div class="filtro-group">
+            <label for="fecha_hasta">Fecha hasta:</label>
+            <input type="date" id="fecha_hasta" class="filtro-input" value="{{ fecha_hasta }}">
+        </div>
+
+        <div class="filtro-group">
+            <label for="estado">Estado:</label>
+            <select id="estado" class="filtro-select">
+                <option value="">Todos</option>
+                <option value="asistio">Asistió</option>
+                <option value="inasistio">Inasistió</option>
+                <option value="retardo">Retardo</option>
+                <option value="justificada">Justificada</option>
+            </select>
+        </div>
+
+        <div class="filtro-group botones">
+            <button class="btn-generar" onclick="generarReporte()">
+                <i class="bi bi-file-earmark-spreadsheet"></i> Generar Reporte
+            </button>
+            <button class="btn-excel" onclick="exportarExcel()">
+                <i class="bi bi-file-earmark-excel"></i> Exportar Excel
+            </button>
+            <button class="btn-pdf" onclick="exportarPDF()">
+                <i class="bi bi-file-earmark-pdf"></i> Exportar PDF
+            </button>
+        </div>
+    </div>
+
+    <!-- Resultados del reporte -->
+    <div id="resultados-container" style="display: none;">
+        <div class="reporte-header">
+            <h2>Resultados del Reporte</h2>
+            <div class="reporte-info" id="reporte-info"></div>
+        </div>
+
+        <div class="tabla-container">
+            <table class="tabla-reporte" id="tabla-reporte">
+                <thead>
+                    <tr>
+                        <th>Fecha</th>
+                        <th>Ficha</th>
+                        <th>Aprendiz</th>
+                        <th>Documento</th>
+                        <th>Competencia</th>
+                        <th>Estado</th>
+                        <th>Instructor</th>
+                    </tr>
+                </thead>
+                <tbody id="reporte-body">
+                    <!-- Los resultados se cargarán aquí vía AJAX -->
+                </tbody>
+            </table>
+        </div>
+
+        <div class="reporte-resumen" id="reporte-resumen"></div>
+    </div>
+</div>
+
+<script src="{% static 'js/generar_reporte.js' %}"></script>
+{% endblock %}

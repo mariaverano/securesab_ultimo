@@ -1,0 +1,145 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Registrar Invitado - Vigilante{% endblock %}
+
+{% block extra_css %}
+    <link rel="stylesheet" href="{% static 'css/registrar_invitado.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="dashboard-container">
+    <form method="post" class="dashboard-form">
+        {% csrf_token %}
+        
+            <div class="section-header">
+                <h1>Registrar nuevo invitado</h1>
+                </a>
+            </div>
+
+           
+
+            <!-- Alertas -->
+            {% if messages %}
+                {% for message in messages %}
+                <div class="alerta alerta-{% if message.tags == 'success' %}exito{% elif message.tags == 'error' %}error{% else %}info{% endif %}">
+                    <i class="fas fa-{% if message.tags == 'success' %}check-circle{% else %}times-circle{% endif %}"></i>
+                    <span>{{ message }}</span>
+                </div>
+                {% endfor %}
+            {% endif %}
+
+            <!-- Tarjeta del formulario -->
+            <div class="form-card">
+                <h2>Datos del invitado</h2>
+                <p class="subtitle">Ingresa la información básica del visitante y el motivo de la visita.</p>
+
+                <div class="form-grid">
+                    <!-- Nombre -->
+                    <div class="form-group">
+                        <label for="nombre">Nombre *</label>
+                        <input id="nombre" 
+                               type="text" 
+                               name="nombre" 
+                               class="filtros-input"
+                               value="{{ request.POST.nombre|default:'' }}" 
+                               placeholder="Ingrese el nombre completo" 
+                               required>
+                    </div>
+
+                    <!-- Apellido -->
+                    <div class="form-group">
+                        <label for="apellido">Apellido *</label>
+                        <input id="apellido" 
+                               type="text" 
+                               name="apellido" 
+                               class="filtros-input"
+                               value="{{ request.POST.apellido|default:'' }}" 
+                               placeholder="Ingrese el apellido completo" 
+                               required>
+                    </div>
+
+                    <!-- Cédula -->
+                    <div class="form-group">
+                        <label for="cedula">Cédula *</label>
+                        <input id="cedula" 
+                               type="text" 
+                               name="cedula" 
+                               class="filtros-input"
+                               value="{{ request.POST.cedula|default:'' }}" 
+                               placeholder="Ingrese el número de cédula" 
+                               required>
+                    </div>
+
+                    <!-- Área (desde BD) -->
+                    <div class="form-group">
+                        <label for="area">Área *</label>
+                        <select id="area" name="area" class="filtros-input" required>
+                            <option value="">Seleccione un área...</option>
+                            {% for area in areas %}
+                            <option value="{{ area.id_area }}" {% if request.POST.area == area.id_area|stringformat:"s" %}selected{% endif %}>
+                                {{ area.nombre }}
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <!-- Motivo (campo de texto libre) -->
+                    <div class="form-group full">
+                        <label for="motivo">Motivo de la visita *</label>
+                        <input id="motivo" 
+                               type="text" 
+                               name="motivo" 
+                               class="filtros-input"
+                               value="{{ request.POST.motivo|default:'' }}" 
+                               placeholder="Ej: Reunión de trabajo, Capacitación, Entrevista, etc." 
+                               required>
+                    </div>
+
+                    <!-- Observaciones (campo opcional) -->
+                    <div class="form-group full">
+                        <label for="observaciones">Observaciones</label>
+                        <textarea id="observaciones" 
+                                  name="observaciones" 
+                                  class="filtros-input"
+                                  placeholder="Notas adicionales sobre la visita (opcional)"
+                                  rows="3">{{ request.POST.observaciones|default:'' }}</textarea>
+                    </div>
+                </div>
+
+                <div class="form-actions">
+                    <button type="reset" class="btn-limpiar">
+                        <i class="fas fa-eraser"></i>
+                        <span>Limpiar</span>
+                    </button>
+                    <button type="submit" class="btn-filtro">
+                        <i class="fas fa-user-plus"></i>
+                        <span>Registrar Invitado</span>
+                    </button>
+                </div>
+            </div>
+    </form>
+</div>
+
+<script>
+    // Actualizar la hora en tiempo real
+    function actualizarHora() {
+        const ahora = new Date();
+        const hora = ahora.getHours().toString().padStart(2, '0');
+        const minutos = ahora.getMinutes().toString().padStart(2, '0');
+        const segundos = ahora.getSeconds().toString().padStart(2, '0');
+        const horaActual = `${hora}:${minutos}:${segundos}`;
+        
+        const horaElement = document.getElementById('horaActual');
+        if (horaElement) {
+            horaElement.textContent = horaActual;
+        }
+    }
+    
+    // Actualizar cada segundo
+    setInterval(actualizarHora, 1000);
+    
+    // Ejecutar inmediatamente para evitar delay
+    actualizarHora();
+</script>
+{% endblock %}
